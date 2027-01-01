@@ -197,6 +197,7 @@ jobs:
           name: otzaria_sync_offline.exe
           overwrite: true
           path: dist/otzaria_sync_offline.exe
+          if-no-files-found: error
 
   release:
     name: Publish Release

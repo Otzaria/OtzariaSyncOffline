@@ -65,6 +65,7 @@ jobs:
           name: OtzariaSyncOffline-windows-x64
           overwrite: true
           path: dist/OtzariaSyncOffline.exe
+          if-no-files-found: error
 
   build-linux:
     name: Build (Linux x64)
@@ -162,6 +163,7 @@ jobs:
           name: OtzariaSyncOffline-linux-x64-appimage
           overwrite: true
           path: OtzariaSyncOffline-linux-x64.AppImage
+          if-no-files-found: error
       
       - name: Upload standalone executable artifact
         uses: actions/upload-artifact@v4
@@ -169,6 +171,7 @@ jobs:
           name: OtzariaSyncOffline-linux-x64-bin
           overwrite: true
           path: dist/OtzariaSyncOffline
+          if-no-files-found: error
 
   build-macos-intel:
     name: Build (macOS Intel x64)
@@ -299,6 +302,7 @@ jobs:
           name: OtzariaSyncOffline-macos-intel
           overwrite: true
           path: OtzariaSyncOffline-macos-intel.dmg
+          if-no-files-found: error
 
   build-macos-arm:
     name: Build (macOS Apple Silicon arm64)
@@ -429,12 +433,13 @@ jobs:
           name: OtzariaSyncOffline-macos-arm64
           overwrite: true
           path: OtzariaSyncOffline-macos-arm64.dmg
+          if-no-files-found: error
 
   release:
     name: Create Release
     runs-on: ubuntu-latest
     needs: [build-windows, build-linux, build-macos-intel, build-macos-arm]
-    if: ${{ always() && github.event.inputs.release_create == 'true' }}
+    if: ${{ inputs.release_create == 'true' }}
     steps:
       - name: Download all artifacts
         uses: actions/download-artifact@v4
@@ -443,58 +448,20 @@ jobs:
 
       - name: Prepare release files
         run: |
+          set -euo pipefail
           mkdir -p release
-          
-          # Windows
-          if [ -d "artifacts/OtzariaSyncOffline-windows-x64" ]; then
-            cp artifacts/OtzariaSyncOffline-windows-x64/OtzariaSyncOffline.exe \
-               release/OtzariaSyncOffline-windows-x64.exe
-            echo "✓ Windows build found"
-          else
-            echo "⚠ Windows build not found - skipping"
-          fi
-          
-          # Linux AppImage
-          if [ -d "artifacts/OtzariaSyncOffline-linux-x64-appimage" ]; then
-            cp artifacts/OtzariaSyncOffline-linux-x64-appimage/OtzariaSyncOffline-linux-x64.AppImage \
-               release/OtzariaSyncOffline-linux-x64.AppImage
-            chmod +x release/OtzariaSyncOffline-linux-x64.AppImage
-            echo "✓ Linux AppImage found"
-          else
-            echo "⚠ Linux AppImage not found - skipping"
-          fi
-          
-          # Linux standalone binary
-          if [ -d "artifacts/OtzariaSyncOffline-linux-x64-bin" ]; then
-            cp artifacts/OtzariaSyncOffline-linux-x64-bin/OtzariaSyncOffline \
-               release/OtzariaSyncOffline-linux-x64
-            chmod +x release/OtzariaSyncOffline-linux-x64
-            echo "✓ Linux standalone binary found"
-          else
-            echo "⚠ Linux standalone binary not found - skipping"
-          fi
-          
-          # macOS Intel DMG
-          if [ -d "artifacts/OtzariaSyncOffline-macos-intel" ]; then
-            cp artifacts/OtzariaSyncOffline-macos-intel/OtzariaSyncOffline-macos-intel.dmg \
-               release/OtzariaSyncOffline-macos-intel.dmg
-            echo "✓ macOS Intel DMG found"
-          else
-            echo "⚠ macOS Intel DMG not found - skipping"
-          fi
-          
-          # macOS ARM DMG
-          if [ -d "artifacts/OtzariaSyncOffline-macos-arm64" ]; then
-            cp artifacts/OtzariaSyncOffline-macos-arm64/OtzariaSyncOffline-macos-arm64.dmg \
-               release/OtzariaSyncOffline-macos-arm64.dmg
-            echo "✓ macOS ARM DMG found"
-          else
-            echo "⚠ macOS ARM DMG not found - skipping"
-          fi
-          
-          echo ""
-          echo "Available release files:"
-          ls -la release/ || echo "No files in release directory"
+
+          cp artifacts/OtzariaSyncOffline-windows-x64/OtzariaSyncOffline.exe \
+             release/OtzariaSyncOffline-windows-x64.exe
+          cp artifacts/OtzariaSyncOffline-linux-x64-appimage/OtzariaSyncOffline-linux-x64.AppImage \
+             release/OtzariaSyncOffline-linux-x64.AppImage
+          cp artifacts/OtzariaSyncOffline-linux-x64-bin/OtzariaSyncOffline \
+             release/OtzariaSyncOffline-linux-x64
+          chmod +x release/OtzariaSyncOffline-linux-x64{,.AppImage}
+          cp artifacts/OtzariaSyncOffline-macos-intel/OtzariaSyncOffline-macos-intel.dmg \
+             release/OtzariaSyncOffline-macos-intel.dmg
+          cp artifacts/OtzariaSyncOffline-macos-arm64/OtzariaSyncOffline-macos-arm64.dmg \
+             release/OtzariaSyncOffline-macos-arm64.dmg
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v1
@@ -502,7 +469,7 @@ jobs:
           tag_name: ${{ github.event.inputs.release_tag }}
           name: ${{ github.event.inputs.release_name || format('OtzariaSyncOffline {0}', github.event.inputs.release_tag) }}
           files: release/*
-          fail_on_unmatched_files: false
+          fail_on_unmatched_files: true
           body: |
             ## OtzariaSyncOffline ${{ github.event.inputs.release_tag }}
             
