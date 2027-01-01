@@ -63,6 +63,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OtzariaSyncOffline-windows-x64
+          overwrite: true
           path: dist/OtzariaSyncOffline.exe
 
   build-linux:
@@ -159,12 +160,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OtzariaSyncOffline-linux-x64-appimage
+          overwrite: true
           path: OtzariaSyncOffline-linux-x64.AppImage
       
       - name: Upload standalone executable artifact
         uses: actions/upload-artifact@v4
         with:
           name: OtzariaSyncOffline-linux-x64-bin
+          overwrite: true
           path: dist/OtzariaSyncOffline
 
   build-macos-intel:
@@ -294,6 +297,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OtzariaSyncOffline-macos-intel
+          overwrite: true
           path: OtzariaSyncOffline-macos-intel.dmg
 
   build-macos-arm:
@@ -423,6 +427,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OtzariaSyncOffline-macos-arm64
+          overwrite: true
           path: OtzariaSyncOffline-macos-arm64.dmg
 
   release:

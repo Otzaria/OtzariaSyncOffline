@@ -195,6 +195,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: otzaria_sync_offline.exe
+          overwrite: true
           path: dist/otzaria_sync_offline.exe
 
   release:
